@@ -45,6 +45,7 @@
 <section class="section" id="collection">
     <h2>Our Premium Collection</h2>
     <p class="intro">Choose The Perfect Frame For Your Memories</p>
+  <div id="category-filters" class="category-filters"></div>
 
     <div class="products" id="products-container">
         <p>Loading Products...</p>
@@ -64,9 +65,107 @@
 <script src="script.js"></script>
 <script type="module" src="firebase.js"></script>
 
+
 <script type="module">
 
 const container = document.getElementById("products-container");
+const filtersContainer = document.getElementById("category-filters");
+
+let allProducts = [];
+
+function displayProducts(category = "All") {
+
+    container.replaceChildren();
+
+    const filteredProducts = category === "All"
+        ? allProducts
+        : allProducts.filter(item =>
+            (item.data.category || "").trim() === category
+        );
+
+    if (filteredProducts.length === 0) {
+        container.textContent = "No Products Available Yet.";
+        return;
+    }
+
+    filteredProducts.forEach((item) => {
+
+        const product = item.data;
+
+        const card = document.createElement("div");
+        card.className = "product-card";
+
+        if (product.imageUrl) {
+            const img = document.createElement("img");
+            img.src = product.imageUrl;
+            img.alt = product.name || "Photo Frame";
+            img.loading = "lazy";
+            img.onerror = () => img.style.display = "none";
+            card.appendChild(img);
+        }
+
+        const name = document.createElement("h3");
+        name.textContent = product.name || "Photo Frame";
+
+        const description = document.createElement("p");
+        description.textContent =
+            product.description || product.category || "";
+
+        const price = document.createElement("strong");
+        price.textContent =
+            "Price: ₹" + Number(product.price || 0).toLocaleString("en-IN");
+
+        const button = document.createElement("button");
+        button.className = "btn add-cart";
+        button.textContent = "Add to Cart";
+        button.dataset.name = product.name || "Photo Frame";
+        button.dataset.price = product.price || 0;
+
+        card.append(name, description, price, button);
+        container.appendChild(card);
+
+    });
+}
+
+function createCategoryFilters() {
+
+    filtersContainer.replaceChildren();
+
+    const categories = [
+        ...new Set(
+            allProducts
+                .map(item => (item.data.category || "").trim())
+                .filter(category => category !== "")
+        )
+    ];
+
+    const allCategories = ["All", ...categories];
+
+    allCategories.forEach(category => {
+
+        const button = document.createElement("button");
+        button.className = "category-btn";
+        button.textContent = category;
+
+        if (category === "All") {
+            button.classList.add("active");
+        }
+
+        button.addEventListener("click", () => {
+
+            filtersContainer
+                .querySelectorAll(".category-btn")
+                .forEach(btn => btn.classList.remove("active"));
+
+            button.classList.add("active");
+            displayProducts(category);
+
+        });
+
+        filtersContainer.appendChild(button);
+
+    });
+}
 
 async function loadWebsiteProducts() {
 
@@ -83,51 +182,13 @@ async function loadWebsiteProducts() {
             f.collection(db, "products")
         );
 
-        container.replaceChildren();
+        allProducts = snapshot.docs.map(item => ({
+            id: item.id,
+            data: item.data()
+        }));
 
-        if (snapshot.empty) {
-            container.textContent = "No Products Available Yet.";
-            return;
-        }
-
-        snapshot.forEach((item) => {
-
-            const product = item.data();
-
-            const card = document.createElement("div");
-            card.className = "product-card";
-
-            if (product.imageUrl) {
-                const img = document.createElement("img");
-                img.src = product.imageUrl;
-                img.alt = product.name || "Photo Frame";
-                img.loading = "lazy";
-                img.onerror = () => img.style.display = "none";
-                card.appendChild(img);
-            }
-
-            const name = document.createElement("h3");
-            name.textContent = product.name || "Photo Frame";
-
-            const description = document.createElement("p");
-            description.textContent =
-                product.description || product.category || "";
-
-            const price = document.createElement("strong");
-            price.textContent =
-                "Price: ₹" + Number(product.price || 0).toLocaleString("en-IN");
-
-            const button = document.createElement("button");
-            button.className = "btn add-cart";
-            button.textContent = "Add to Cart";
-            button.dataset.name = product.name || "Photo Frame";
-            button.dataset.price = product.price || 0;
-
-            card.append(name, description, price, button);
-
-            container.appendChild(card);
-
-        });
+        createCategoryFilters();
+        displayProducts();
 
     } catch (error) {
 
@@ -141,6 +202,7 @@ async function loadWebsiteProducts() {
 loadWebsiteProducts();
 
 </script>
+
 
 </body>
 </html>
