@@ -3,22 +3,57 @@ let cart = [];
 
 document.addEventListener("click", function(event) {
 
-    const button = event.target.closest(".add-cart");
+    const addButton = event.target.closest(".add-cart");
 
-    if (!button) return;
+    if (addButton) {
+        const name = addButton.dataset.name;
+        const price = Number(addButton.dataset.price || 0);
 
-    const name = button.dataset.name;
-    const price = Number(button.dataset.price || 0);
+        const existing = cart.find(item =>
+            item.name === name && item.price === price
+        );
 
-    cart.push({
-        name: name,
-        price: price
-    });
+        if (existing) {
+            existing.quantity++;
+        } else {
+            cart.push({
+                name: name,
+                price: price,
+                quantity: 1
+            });
+        }
+
+        showCart();
+        alert(name + " added to cart!");
+        return;
+    }
+
+    const actionButton = event.target.closest("[data-cart-action]");
+
+    if (!actionButton) return;
+
+    const index = Number(actionButton.dataset.index);
+    const action = actionButton.dataset.cartAction;
+
+    if (!cart[index]) return;
+
+    if (action === "plus") {
+        cart[index].quantity++;
+    }
+
+    if (action === "minus") {
+        cart[index].quantity--;
+
+        if (cart[index].quantity <= 0) {
+            cart.splice(index, 1);
+        }
+    }
+
+    if (action === "remove") {
+        cart.splice(index, 1);
+    }
 
     showCart();
-
-    alert(name + " added to cart!");
-
 });
 
 function showCart() {
@@ -31,36 +66,62 @@ function showCart() {
     items.replaceChildren();
 
     if (cart.length === 0) {
-
         items.textContent = "Your Cart Is Empty";
-
     } else {
 
         cart.forEach((item, index) => {
 
-            const row = document.createElement("p");
+            const row = document.createElement("div");
 
-            row.textContent =
-                (index + 1) + ". " +
-                item.name + " - ₹" +
-                item.price.toLocaleString("en-IN");
+            const name = document.createElement("p");
+            name.textContent = item.name;
+
+            const price = document.createElement("p");
+            price.textContent =
+                "₹" + item.price.toLocaleString("en-IN") +
+                " x " + item.quantity;
+
+            const minus = document.createElement("button");
+            minus.type = "button";
+            minus.textContent = "−";
+            minus.dataset.cartAction = "minus";
+            minus.dataset.index = index;
+
+            const quantity = document.createElement("span");
+            quantity.textContent = " " + item.quantity + " ";
+
+            const plus = document.createElement("button");
+            plus.type = "button";
+            plus.textContent = "+";
+            plus.dataset.cartAction = "plus";
+            plus.dataset.index = index;
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.textContent = "Remove";
+            remove.dataset.cartAction = "remove";
+            remove.dataset.index = index;
+
+            row.append(
+                name, price, minus, quantity, plus, remove
+            );
 
             items.appendChild(row);
-
         });
-
     }
 
+    const totalItems = cart.reduce(
+        (sum, item) => sum + item.quantity, 0
+    );
+
     const total = cart.reduce(
-        (sum, item) => sum + item.price, 0
+        (sum, item) => sum + item.price * item.quantity, 0
     );
 
     count.textContent =
-        "Total Items: " + cart.length +
+        "Total Items: " + totalItems +
         " | Total: ₹" + total.toLocaleString("en-IN");
-
 }
-
 
 function sendOrder() {
 
@@ -69,12 +130,20 @@ function sendOrder() {
         return;
     }
 
-    const customerName = document.getElementById("customer-name").value.trim();
-    const customerPhone = document.getElementById("customer-phone").value.trim();
-    const customerAddress = document.getElementById("customer-address").value.trim();
-    const customerPincode = document.getElementById("customer-pincode").value.trim();
+    const customerName =
+        document.getElementById("customer-name").value.trim();
 
-    if (!customerName || !customerPhone || !customerAddress || !customerPincode) {
+    const customerPhone =
+        document.getElementById("customer-phone").value.trim();
+
+    const customerAddress =
+        document.getElementById("customer-address").value.trim();
+
+    const customerPincode =
+        document.getElementById("customer-pincode").value.trim();
+
+    if (!customerName || !customerPhone ||
+        !customerAddress || !customerPincode) {
         alert("Please fill all customer details!");
         return;
     }
@@ -92,7 +161,7 @@ function sendOrder() {
     const phone = "919067351201";
 
     const total = cart.reduce(
-        (sum, item) => sum + item.price, 0
+        (sum, item) => sum + item.price * item.quantity, 0
     );
 
     const message =
@@ -103,12 +172,11 @@ function sendOrder() {
         "Address: " + customerAddress + "\n" +
         "PIN Code: " + customerPincode + "\n\n" +
         "Order Details:\n" +
-
         cart.map((item, index) =>
-            (index + 1) + ". " +
-            item.name + " - ₹" + item.price
+            (index + 1) + ". " + item.name +
+            " x " + item.quantity +
+            " = ₹" + (item.price * item.quantity)
         ).join("\n") +
-
         "\n\nTotal Amount: ₹" + total;
 
     const url =
@@ -117,4 +185,3 @@ function sendOrder() {
 
     window.open(url, "_blank");
 }
-
