@@ -56,10 +56,13 @@ document.addEventListener("click", function(event) {
     showCart();
 });
 
+
 function showCart() {
 
     const items = document.getElementById("cart-items");
     const count = document.getElementById("cart-count");
+    const summaryItems = document.getElementById("summary-items");
+    const summaryTotal = document.getElementById("summary-total");
 
     if (!items || !count) return;
 
@@ -102,9 +105,7 @@ function showCart() {
             remove.dataset.cartAction = "remove";
             remove.dataset.index = index;
 
-            row.append(
-                name, price, minus, quantity, plus, remove
-            );
+            row.append(name, price, minus, quantity, plus, remove);
 
             items.appendChild(row);
         });
@@ -121,7 +122,16 @@ function showCart() {
     count.textContent =
         "Total Items: " + totalItems +
         " | Total: ₹" + total.toLocaleString("en-IN");
+
+    if (summaryItems) {
+        summaryItems.textContent = totalItems;
+    }
+
+    if (summaryTotal) {
+        summaryTotal.textContent = total.toLocaleString("en-IN");
+    }
 }
+
 
 function sendOrder() {
 
