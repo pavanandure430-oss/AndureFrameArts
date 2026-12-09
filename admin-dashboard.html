@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andure Frame Art - Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  background:#111;color:#fff;
+  font-family:Arial,sans-serif
+}
+h1,h2{color:#d4af37}
+.container{max-width:650px;margin:auto}
+.card{
+  background:#202020;padding:18px;
+  border:1px solid #b89125;
+  border-radius:12px;margin-bottom:20px
+}
+input,select,textarea{
+  width:100%;padding:12px;margin:8px 0;
+  background:#333;color:white;
+  border:1px solid #777;border-radius:6px
+}
+button{
+  padding:11px 16px;margin:5px 3px;
+  background:#d4af37;color:#111;
+  border:0;border-radius:6px;font-weight:bold
+}
+.product{
+  border-bottom:1px solid #555;
+  padding:12px 0
+}
+.product img{
+  width:100px;height:80px;object-fit:cover;
+  display:block;margin:8px 0
+}
+#status{color:#e4c65a}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Andure Frame Art's</h1>
+<h2>Admin Dashboard</h2>
+<p id="status">Checking Admin Login...</p>
+
+<div class="card">
+<h2>Add / Edit Product</h2>
+
+<form id="productForm">
+<input type="hidden" id="productId">
+
+<input id="name" placeholder="Product Name" required>
+
+<input id="price" type="number" min="0"
+placeholder="Product Price (₹)" required>
+
+<select id="category" required>
+<option value="">Select Category</option>
+<option>Acrylic Photo Frame</option>
+<option>LED Photo Frame</option>
+<option>Wooden Photo Frame</option>
+<option>Collage Photo Frame</option>
+</select>
+
+<input id="imageUrl" type="url"
+placeholder="Product Image URL (optional)">
+
+<textarea id="description"
+placeholder="Product Description"></textarea>
+
+<button type="submit">Save Product</button>
+<button type="button" id="clearBtn">Clear</button>
+</form>
+</div>
+
+<div class="card">
+<h2>My Products</h2>
+<div id="productList">Loading Products...</div>
+</div>
+
+<button id="logoutBtn">Logout</button>
+
+</div>
+
+<script type="module" src="firebase.js"></script>
+
+<script type="module">
+const auth = window.firebaseAuth;
+const db = window.firebaseDB;
+const f = window.firebaseFunctions;
+
+const statusBox = document.getElementById("status");
+const form = document.getElementById("productForm");
+const list = document.getElementById("productList");
+
+let currentUser = null;
+
+f.onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    location.href = "admin.html";
+    return;
+  }
+
+  if (!user.emailVerified) {
+    statusBox.textContent = "Please verify your email first.";
+    return;
+  }
+
+  currentUser = user;
+  statusBox.textContent = "Admin authenticated: " + user.email;
+  loadProducts();
+});
+
+async function loadProducts() {
+  list.textContent = "Loading...";
+
+  try {
+    const snapshot = await f.getDocs(
+      f.collection(db, "products")
+    );
+
+    list.replaceChildren();
+
+    if (snapshot.empty) {
+      list.textContent = "No products added yet.";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+      const p = item.data();
+
+      const box = document.createElement("div");
+      box.className = "product";
+
+      const title = document.createElement("h3");
+      title.textContent = p.name || "";
+
+      const price = document.createElement("p");
+      price.textContent = "Price: ₹" + (p.price ?? "");
+
+      const category = document.createElement("p");
+      category.textContent = p.category || "";
+
+      box.append(title, price, category);
+
+      if (p.imageUrl) {
+        const img = document.createElement("img");
+        img.src = p.imageUrl;
+        img.alt = p.name || "Product";
+        box.append(img);
+      }
+
+      const edit = document.createElement("button");
+      edit.textContent = "Edit";
+      edit.onclick = () => {
+        document.getElementById("productId").value = item.id;
+        document.getElementById("name").value = p.name || "";
+        document.getElementById("price").value = p.price ?? "";
+        document.getElementById("category").value = p.category || "";
+        document.getElementById("imageUrl").value = p.imageUrl || "";
+        document.getElementById("description").value = p.description || "";
+        window.scrollTo(0, 0);
+      };
+
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.onclick = async () => {
+        if (!confirm("Delete this product?")) return;
+
+        try {
+          await f.deleteDoc(f.doc(db, "products", item.id));
+          loadProducts();
+        } catch (error) {
+          alert("Delete failed: " + error.message);
+        }
+      };
+
+      box.append(edit, del);
+      list.append(box);
+    });
+
+  } catch (error) {
+    list.textContent = "Error: " + error.message;
+  }
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!currentUser) {
+    alert("Please login first.");
+    return;
+  }
+
+  const id = document.getElementById("productId").value;
+
+  const product = {
+    name: document.getElementById("name").value.trim(),
+    price: Number(document.getElementById("price").value),
+    category: document.getElementById("category").value,
+    imageUrl: document.getElementById("imageUrl").value.trim(),
+    description: document.getElementById("description").value.trim(),
+    updatedAt: f.serverTimestamp()
+  };
+
+  try {
+    if (id) {
+      await f.updateDoc(f.doc(db, "products", id), product);
+      alert("Product updated!");
+    } else {
+      product.createdAt = f.serverTimestamp();
+      await f.addDoc(f.collection(db, "products"), product);
+      alert("Product added!");
+    }
+
+    form.reset();
+    document.getElementById("productId").value = "";
+    loadProducts();
+
+  } catch (error) {
+    alert("Save failed: " + error.message);
+  }
+});
+
+document.getElementById("clearBtn").onclick = () => {
+  form.reset();
+  document.getElementById("productId").value = "";
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+  await f.signOut(auth);
+  location.href = "admin.html";
+};
+</script>
+</body>
+</html>

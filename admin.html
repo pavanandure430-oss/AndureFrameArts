@@ -150,8 +150,8 @@
                 return;
             }
 
-            message.textContent =
-                "Email verified! Authentication successful. Admin permission setup is next.";
+            output.textContent = "Login successful! Opening Dashboard...";
+window.location.href = "admin-dashboard.html";
 
         } catch (error) {
             message.textContent = "Login Error: " + error.message;
