@@ -1,0 +1,157 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+}
+
+header {
+    background: #000;
+    padding: 22px 15px;
+    text-align: center;
+    border-bottom: 2px solid #c9a34a;
+}
+
+header h1 {
+    color: #d4af37;
+    font-size: 25px;
+}
+
+header p {
+    color: white;
+    margin-top: 8px;
+}
+
+.hero {
+    text-align: center;
+    padding: 75px 18px;
+    background: linear-gradient(135deg, #171717, #382b14);
+}
+
+.hero h2 {
+    color: #e4bd60;
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    color: #eee;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.btn {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 14px 25px;
+    background: #d4af37;
+    color: #111;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 5px;
+}
+
+.section {
+    padding: 35px 18px;
+    text-align: center;
+}
+
+.section h2 {
+    color: #d4af37;
+    margin-bottom: 20px;
+}
+
+footer {
+    background: #000;
+    padding: 20px;
+    text-align: center;
+    color: #aaa;
+}
+
+
+.intro {
+    color: #ddd;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.product-card {
+    background: #202020;
+    border: 1px solid #9c7b2c;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+}
+
+.product-card img {
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.product-card h3 {
+    color: #e0bd58;
+    font-size: 16px;
+    margin: 12px 0 8px;
+}
+
+.product-card p {
+    color: #ccc;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.product-card strong {
+    display: block;
+    color: white;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.product-card .btn {
+    font-size: 12px;
+    padding: 10px 12px;
+}
+
+@media (max-width: 350px) {
+    .products {
+        grid-template-columns: 1fr;
+    }
+}
+
+.cart-box {
+    margin: 30px 10px;
+    padding: 25px 15px;
+    background: #202020;
+    border: 1px solid #d4af37;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.cart-box h2 {
+    color: #d4af37;
+    margin-bottom: 20px;
+}
+
+#cart-items {
+    color: white;
+    line-height: 2;
+}
+
+#cart-count {
+    color: #e0bd58;
+    margin-top: 15px;
+}
