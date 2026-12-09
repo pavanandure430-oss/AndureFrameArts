@@ -61,10 +61,31 @@ function showCart() {
 
 }
 
+
 function sendOrder() {
 
     if (cart.length === 0) {
         alert("Please add a product first!");
+        return;
+    }
+
+    const customerName = document.getElementById("customer-name").value.trim();
+    const customerPhone = document.getElementById("customer-phone").value.trim();
+    const customerAddress = document.getElementById("customer-address").value.trim();
+    const customerPincode = document.getElementById("customer-pincode").value.trim();
+
+    if (!customerName || !customerPhone || !customerAddress || !customerPincode) {
+        alert("Please fill all customer details!");
+        return;
+    }
+
+    if (!/^[6-9]\d{9}$/.test(customerPhone)) {
+        alert("Please enter a valid 10-digit mobile number!");
+        return;
+    }
+
+    if (!/^\d{6}$/.test(customerPincode)) {
+        alert("Please enter a valid 6-digit PIN Code!");
         return;
     }
 
@@ -75,7 +96,13 @@ function sendOrder() {
     );
 
     const message =
-        "Hello Andure Frame Art's!\nI want to order:\n" +
+        "Hello Andure Frame Art's!\n\n" +
+        "Customer Details:\n" +
+        "Name: " + customerName + "\n" +
+        "Mobile: " + customerPhone + "\n" +
+        "Address: " + customerAddress + "\n" +
+        "PIN Code: " + customerPincode + "\n\n" +
+        "Order Details:\n" +
 
         cart.map((item, index) =>
             (index + 1) + ". " +
@@ -89,5 +116,5 @@ function sendOrder() {
         phone + "&text=" + encodeURIComponent(message);
 
     window.open(url, "_blank");
-
 }
+
