@@ -95,9 +95,23 @@ async function updateDeliverySummary() {
         finalBox.textContent = productTotal.toLocaleString("en-IN");
     }
 }
+async function loadCodSettings() {
+    const f = window.firebaseFunctions;
+    const db = window.firebaseDB;
 
+    const ref = f.doc(db, "settings", "cod");
+    const snap = await f.getDoc(ref);
+
+    const paymentSection = document.getElementById("payment-section");
+
+    if (paymentSection) {
+        paymentSection.style.display =
+            snap.exists() && snap.data().enabled ? "block" : "none";
+    }
+}
 document.addEventListener("DOMContentLoaded", async function() {
     await loadDeliverySettings();
+  await loadCodSettings();
 
     const pinInput = document.getElementById("customer-pincode");
 
