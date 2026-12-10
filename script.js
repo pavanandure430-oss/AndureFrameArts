@@ -1,5 +1,113 @@
 
 let cart = [];
+let deliverySettings = null;
+let deliveryCharge = 0;
+
+async function loadDeliverySettings() {
+    const f = window.firebaseFunctions;
+    const db = window.firebaseDB;
+
+    try {
+        const snap = await f.getDoc(
+            f.doc(db, "settings", "delivery")
+        );
+
+        if (snap.exists()) {
+            deliverySettings = snap.data();
+        }
+    } catch (error) {
+        console.error("Delivery settings error:", error);
+    }
+}
+
+async function calculateDelivery(pin) {
+    if (!deliverySettings) {
+        throw new Error("Delivery settings not loaded. Please try again.");
+    }
+
+    const nearbyPins = deliverySettings.nearbyPincodes || [];
+
+    if (nearbyPins.includes(pin)) {
+        return Number(deliverySettings.nearbyCharge);
+    }
+
+    const response = await fetch(
+        "https://api.postalpincode.in/pincode/" + pin
+    );
+
+    const data = await response.json();
+
+    if (!data[0] || data[0].Status !== "Success") {
+        throw new Error("Invalid PIN Code.");
+    }
+
+    const state = data[0].PostOffice[0].State;
+
+    if (state.toLowerCase() === "maharashtra") {
+        return Number(deliverySettings.maharashtraCharge);
+    }
+
+    return Number(deliverySettings.outsideCharge);
+}
+
+function getProductTotal() {
+    return cart.reduce(
+        (sum, item) => sum + item.price * item.quantity, 0
+    );
+}
+
+async function updateDeliverySummary() {
+    const deliveryBox = document.getElementById("summary-delivery");
+    const finalBox = document.getElementById("summary-final");
+
+    if (!deliveryBox || !finalBox) return;
+
+    const pin = document.getElementById("customer-pincode").value.trim();
+    const productTotal = getProductTotal();
+
+    if (!pin) {
+        deliveryCharge = 0;
+        deliveryBox.textContent = "Enter PIN Code";
+        finalBox.textContent = productTotal.toLocaleString("en-IN");
+        return;
+    }
+
+    if (!/^\d{6}$/.test(pin)) {
+        deliveryBox.textContent = "Enter valid PIN Code";
+        finalBox.textContent = productTotal.toLocaleString("en-IN");
+        return;
+    }
+
+    deliveryBox.textContent = "Calculating...";
+
+    try {
+        deliveryCharge = await calculateDelivery(pin);
+
+        deliveryBox.textContent =
+            deliveryCharge.toLocaleString("en-IN");
+
+        finalBox.textContent =
+            (productTotal + deliveryCharge).toLocaleString("en-IN");
+
+    } catch (error) {
+        deliveryCharge = 0;
+        deliveryBox.textContent = "Unable to calculate";
+        finalBox.textContent = productTotal.toLocaleString("en-IN");
+    }
+}
+
+document.addEventListener("DOMContentLoaded", async function() {
+    await loadDeliverySettings();
+
+    const pinInput = document.getElementById("customer-pincode");
+
+    if (pinInput) {
+        pinInput.addEventListener("change", updateDeliverySummary);
+        pinInput.addEventListener("blur", updateDeliverySummary);
+    }
+
+    showCart();
+});
 
 document.addEventListener("click", function(event) {
 
@@ -55,7 +163,6 @@ document.addEventListener("click", function(event) {
 
     showCart();
 });
-
 
 function showCart() {
 
@@ -115,9 +222,7 @@ function showCart() {
         (sum, item) => sum + item.quantity, 0
     );
 
-    const total = cart.reduce(
-        (sum, item) => sum + item.price * item.quantity, 0
-    );
+    const total = getProductTotal();
 
     count.textContent =
         "Total Items: " + totalItems +
@@ -130,10 +235,11 @@ function showCart() {
     if (summaryTotal) {
         summaryTotal.textContent = total.toLocaleString("en-IN");
     }
+
+    updateDeliverySummary();
 }
 
-
-function sendOrder() {
+async function sendOrder() {
 
     if (cart.length === 0) {
         alert("Please add a product first!");
@@ -168,11 +274,18 @@ function sendOrder() {
         return;
     }
 
-    const phone = "919067351201";
+    let shipping;
 
-    const total = cart.reduce(
-        (sum, item) => sum + item.price * item.quantity, 0
-    );
+    try {
+        shipping = await calculateDelivery(customerPincode);
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
+
+    const phone = "919067351201";
+    const total = getProductTotal();
+    const finalTotal = total + shipping;
 
     const message =
         "Hello Andure Frame Art's!\n\n" +
@@ -187,7 +300,9 @@ function sendOrder() {
             " x " + item.quantity +
             " = ₹" + (item.price * item.quantity)
         ).join("\n") +
-        "\n\nTotal Amount: ₹" + total;
+        "\n\nProduct Total: ₹" + total +
+        "\nDelivery Charges: ₹" + shipping +
+        "\nFinal Payable Amount: ₹" + finalTotal;
 
     const url =
         "https://api.whatsapp.com/send?phone=" +
