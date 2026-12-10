@@ -294,6 +294,7 @@ function showCart() {
 }
 
 // SEND ORDER ON WHATSAPP
+
 async function sendOrder() {
 
     if (cart.length === 0) {
@@ -341,9 +342,51 @@ async function sendOrder() {
     const paymentMethod =
         document.getElementById("payment-method")?.value || "cod";
 
-    const phone = "919067351201";
     const total = getProductTotal();
     const finalTotal = total + shipping;
+
+    // UPI PAYMENT STEP
+    if (paymentMethod === "upi" &&
+        !window.upiPaymentStarted) {
+
+        try {
+            const f = window.firebaseFunctions;
+            const db = window.firebaseDB;
+
+            const snap = await f.getDoc(
+                f.doc(db, "settings", "upi")
+            );
+
+            if (!snap.exists() || !snap.data().upiId) {
+                alert("UPI ID not found. Please contact us.");
+                return;
+            }
+
+            const upiId = snap.data().upiId;
+
+            const upiLink =
+                "upi://pay?pa=" + encodeURIComponent(upiId) +
+                "&pn=" + encodeURIComponent("Andure Frame Art's") +
+                "&am=" + finalTotal.toFixed(2) +
+                "&cu=INR" +
+                "&tn=" + encodeURIComponent("Photo Frame Order");
+
+            window.upiPaymentStarted = true;
+
+            alert(
+                "UPI App will open. Complete payment and return here. Then press Order on WhatsApp again."
+            );
+
+            window.location.href = upiLink;
+            return;
+
+        } catch (error) {
+            alert("Unable to open UPI payment. Please try again.");
+            return;
+        }
+    }
+
+    const phone = "919067351201";
 
     const message =
         "Hello Andure Frame Art's!\n\n" +
@@ -361,11 +404,15 @@ async function sendOrder() {
         ).join("\n") +
         "\n\nProduct Total: ₹" + total +
         "\nDelivery Charges: ₹" + shipping +
-        "\nFinal Payable Amount: ₹" + finalTotal;
+        "\nFinal Payable Amount: ₹" + finalTotal +
+        (paymentMethod === "upi"
+            ? "\nUPI Payment: Please verify payment manually."
+            : "");
 
     const url =
         "https://api.whatsapp.com/send?phone=" +
         phone + "&text=" + encodeURIComponent(message);
 
+    window.upiPaymentStarted = false;
     window.open(url, "_blank");
 }
