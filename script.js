@@ -3,6 +3,7 @@ let cart = [];
 let deliverySettings = null;
 let deliveryCharge = 0;
 
+// DELIVERY SETTINGS
 async function loadDeliverySettings() {
     const f = window.firebaseFunctions;
     const db = window.firebaseDB;
@@ -20,9 +21,10 @@ async function loadDeliverySettings() {
     }
 }
 
+// DELIVERY CALCULATION
 async function calculateDelivery(pin) {
     if (!deliverySettings) {
-        throw new Error("Delivery settings not loaded. Please try again.");
+        throw new Error("Delivery settings not loaded.");
     }
 
     const nearbyPins = deliverySettings.nearbyPincodes || [];
@@ -50,12 +52,14 @@ async function calculateDelivery(pin) {
     return Number(deliverySettings.outsideCharge);
 }
 
+// PRODUCT TOTAL
 function getProductTotal() {
     return cart.reduce(
         (sum, item) => sum + item.price * item.quantity, 0
     );
 }
 
+// UPDATE DELIVERY SUMMARY
 async function updateDeliverySummary() {
     const deliveryBox = document.getElementById("summary-delivery");
     const finalBox = document.getElementById("summary-final");
@@ -95,23 +99,57 @@ async function updateDeliverySummary() {
         finalBox.textContent = productTotal.toLocaleString("en-IN");
     }
 }
+
+// COD AND UPI SETTINGS
 async function loadCodSettings() {
     const f = window.firebaseFunctions;
     const db = window.firebaseDB;
 
-    const ref = f.doc(db, "settings", "cod");
-    const snap = await f.getDoc(ref);
+    const codRef = f.doc(db, "settings", "cod");
+    const upiRef = f.doc(db, "settings", "upi");
 
+    const codSnap = await f.getDoc(codRef);
+    const upiSnap = await f.getDoc(upiRef);
+
+    const codOption = document.getElementById("cod-option");
+    const upiOption = document.getElementById("upi-option");
     const paymentSection = document.getElementById("payment-section");
+    const paymentMethod = document.getElementById("payment-method");
+
+    const codEnabled =
+        codSnap.exists() && codSnap.data().enabled === true;
+
+    const upiEnabled =
+        upiSnap.exists() &&
+        !!upiSnap.data().upiId;
+
+    if (codOption) {
+        codOption.style.display = codEnabled ? "" : "none";
+    }
+
+    if (upiOption) {
+        upiOption.style.display = upiEnabled ? "" : "none";
+    }
 
     if (paymentSection) {
         paymentSection.style.display =
-            snap.exists() && snap.data().enabled ? "block" : "none";
+            codEnabled || upiEnabled ? "block" : "none";
+    }
+
+    if (paymentMethod) {
+        if (!codEnabled && upiEnabled) {
+            paymentMethod.value = "upi";
+        } else if (codEnabled) {
+            paymentMethod.value = "cod";
+        }
     }
 }
+
+// PAGE START
 document.addEventListener("DOMContentLoaded", async function() {
+
     await loadDeliverySettings();
-  await loadCodSettings();
+    await loadCodSettings();
 
     const pinInput = document.getElementById("customer-pincode");
 
@@ -123,6 +161,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     showCart();
 });
 
+// ADD, PLUS, MINUS AND REMOVE CART ITEMS
 document.addEventListener("click", function(event) {
 
     const addButton = event.target.closest(".add-cart");
@@ -178,6 +217,7 @@ document.addEventListener("click", function(event) {
     showCart();
 });
 
+// SHOW CART
 function showCart() {
 
     const items = document.getElementById("cart-items");
@@ -253,6 +293,7 @@ function showCart() {
     updateDeliverySummary();
 }
 
+// SEND ORDER ON WHATSAPP
 async function sendOrder() {
 
     if (cart.length === 0) {
@@ -297,6 +338,9 @@ async function sendOrder() {
         return;
     }
 
+    const paymentMethod =
+        document.getElementById("payment-method")?.value || "cod";
+
     const phone = "919067351201";
     const total = getProductTotal();
     const finalTotal = total + shipping;
@@ -308,6 +352,7 @@ async function sendOrder() {
         "Mobile: " + customerPhone + "\n" +
         "Address: " + customerAddress + "\n" +
         "PIN Code: " + customerPincode + "\n\n" +
+        "Payment Method: " + paymentMethod.toUpperCase() + "\n\n" +
         "Order Details:\n" +
         cart.map((item, index) =>
             (index + 1) + ". " + item.name +
