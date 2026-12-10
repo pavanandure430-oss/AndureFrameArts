@@ -116,6 +116,22 @@ placeholder="Product Description"></textarea>
 
     <p id="codStatus"></p>
 </div>
+  <div class="card">
+    <h2>Online UPI Payment Settings</h2>
+
+    <label>Enter Your UPI ID</label>
+    <input
+        type="text"
+        id="upiId"
+        placeholder="Example: yourname@okaxis"
+    >
+
+    <button type="button" id="saveUpiBtn">
+        Save UPI Settings
+    </button>
+
+    <p id="upiStatus"></p>
+</div>
 
 <button id="logoutBtn">Logout</button>
 
@@ -150,6 +166,7 @@ f.onAuthStateChanged(auth, async (user) => {
   loadProducts();
   loadDeliverySettings();
   loadCodSettings();
+  loadUpiSettings();
 });
 
 async function loadProducts() {
@@ -269,6 +286,38 @@ document.getElementById("saveCodBtn").addEventListener("click", async function()
 
     document.getElementById("codStatus").innerText =
         enabled ? "COD is ON" : "COD is OFF";
+});
+  async function loadUpiSettings() {
+    const f = window.firebaseFunctions;
+    const db = window.firebaseDB;
+
+    const ref = f.doc(db, "settings", "upi");
+    const snap = await f.getDoc(ref);
+
+    if (snap.exists()) {
+        document.getElementById("upiId").value =
+            snap.data().upiId || "";
+    }
+}
+
+document.getElementById("saveUpiBtn").addEventListener("click", async function() {
+    const f = window.firebaseFunctions;
+    const db = window.firebaseDB;
+
+    const upiId = document.getElementById("upiId").value.trim();
+
+    if (!upiId || !upiId.includes("@")) {
+        alert("Please enter a valid UPI ID");
+        return;
+    }
+
+    await f.setDoc(f.doc(db, "settings", "upi"), {
+        upiId: upiId,
+        updatedAt: f.serverTimestamp()
+    });
+
+    document.getElementById("upiStatus").innerText =
+        "UPI Settings Saved Successfully!";
 });
 document.getElementById("saveDeliveryBtn").onclick = async () => {
   const status = document.getElementById("deliveryStatus");
