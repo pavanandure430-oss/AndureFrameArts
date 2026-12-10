@@ -78,6 +78,14 @@ placeholder="Product Description"></textarea>
 </div>
 
 <div class="card">
+    <h2>Orders Management</h2>
+
+    <div id="orders-container">
+        Loading Orders...
+    </div>
+</div>
+
+<div class="card">
 <h2>My Products</h2>
 <div id="productList">Loading Products...</div>
 </div>
@@ -242,6 +250,77 @@ async function loadProducts() {
   }
 }
 
+async function loadOrders() {
+
+    const ordersList = document.getElementById("orders-container");
+
+    ordersList.textContent = "Loading Orders...";
+
+    try {
+        const snapshot = await f.getDocs(
+            f.collection(db, "orders")
+        );
+
+        ordersList.replaceChildren();
+
+        if (snapshot.empty) {
+            ordersList.textContent = "No Orders Yet.";
+            return;
+        }
+
+        snapshot.forEach((item) => {
+
+            const order = item.data();
+
+            const box = document.createElement("div");
+            box.className = "product";
+
+            const title = document.createElement("h3");
+            title.textContent = "Order ID: " + item.id;
+
+            const name = document.createElement("p");
+            name.textContent = "Customer: " + order.customerName;
+
+            const mobile = document.createElement("p");
+            mobile.textContent = "Mobile: " + order.customerPhone;
+
+            const address = document.createElement("p");
+            address.textContent = "Address: " +
+                order.customerAddress + ", " +
+                order.customerPincode;
+
+            const products = document.createElement("p");
+            products.textContent = "Products: " +
+                (order.items || []).map(p =>
+                    p.name + " x " + p.quantity
+                ).join(", ");
+
+            const amount = document.createElement("p");
+            amount.textContent = "Final Amount: ₹" + order.finalTotal;
+
+            const payment = document.createElement("p");
+            payment.textContent = "Payment: " +
+                order.paymentMethod + " | " +
+                order.paymentStatus;
+
+            const status = document.createElement("p");
+            status.textContent = "Order Status: " +
+                order.orderStatus;
+
+            box.append(
+                title, name, mobile, address,
+                products, amount, payment, status
+            );
+
+            ordersList.append(box);
+        });
+
+    } catch (error) {
+        ordersList.textContent =
+            "Error: " + error.message;
+    }
+}
+
 async function loadDeliverySettings() {
   const status = document.getElementById("deliveryStatus");
 
@@ -390,6 +469,7 @@ form.addEventListener("submit", async (e) => {
     form.reset();
     document.getElementById("productId").value = "";
     loadProducts();
+    loadOrders();
 
   } catch (error) {
     alert("Save failed: " + error.message);
