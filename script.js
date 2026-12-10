@@ -386,10 +386,56 @@ async function sendOrder() {
         }
     }
 
+    // SAVE ORDER IN FIREBASE
+
+    let orderId;
+
+    try {
+        const f = window.firebaseFunctions;
+        const db = window.firebaseDB;
+
+        const orderData = {
+            customerName: customerName,
+            customerPhone: customerPhone,
+            customerAddress: customerAddress,
+            customerPincode: customerPincode,
+
+            items: cart.map(item => ({
+                name: item.name,
+                price: Number(item.price),
+                quantity: Number(item.quantity),
+                subtotal: Number(item.price) * Number(item.quantity)
+            })),
+
+            productTotal: total,
+            deliveryCharge: shipping,
+            finalTotal: finalTotal,
+
+            paymentMethod: paymentMethod,
+            paymentStatus: "Pending",
+            orderStatus: "New",
+
+            createdAt: f.serverTimestamp()
+        };
+
+        const orderRef = await f.addDoc(
+            f.collection(db, "orders"),
+            orderData
+        );
+
+        orderId = orderRef.id;
+
+    } catch (error) {
+        console.error("Order Save Error:", error);
+        alert("Order could not be saved. Please try again.");
+        return;
+    }
+
     const phone = "919067351201";
 
     const message =
         "Hello Andure Frame Art's!\n\n" +
+          "Order ID: " + orderId + "\n\n" +
         "Customer Details:\n" +
         "Name: " + customerName + "\n" +
         "Mobile: " + customerPhone + "\n" +
