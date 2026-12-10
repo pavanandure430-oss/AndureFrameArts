@@ -100,6 +100,22 @@ placeholder="Product Description"></textarea>
 <button type="button" id="saveDeliveryBtn">Save Delivery Settings</button>
 <p id="deliveryStatus"></p>
 </div>
+  <div class="card">
+    <h2>Cash on Delivery Settings</h2>
+
+    <label>
+        <input type="checkbox" id="codEnabled">
+        Enable Cash on Delivery
+    </label>
+
+    <br><br>
+
+    <button type="button" id="saveCodBtn">
+        Save COD Settings
+    </button>
+
+    <p id="codStatus"></p>
+</div>
 
 <button id="logoutBtn">Logout</button>
 
@@ -133,6 +149,7 @@ f.onAuthStateChanged(auth, async (user) => {
   statusBox.textContent = "Admin authenticated: " + user.email;
   loadProducts();
   loadDeliverySettings();
+  loadCodSettings();
 });
 
 async function loadProducts() {
@@ -228,7 +245,31 @@ async function loadDeliverySettings() {
     status.textContent = "Load failed: " + error.message;
   }
 }
+async function loadCodSettings() {
+    const f = window.firebaseFunctions;
+    const db = window.firebaseDB;
 
+    const ref = f.doc(db, "settings", "cod");
+    const snap = await f.getDoc(ref);
+
+    document.getElementById("codEnabled").checked =
+        snap.exists() ? snap.data().enabled : false;
+}
+
+document.getElementById("saveCodBtn").addEventListener("click", async function() {
+    const f = window.firebaseFunctions;
+    const db = window.firebaseDB;
+
+    const enabled = document.getElementById("codEnabled").checked;
+
+    await f.setDoc(f.doc(db, "settings", "cod"), {
+        enabled: enabled,
+        updatedAt: f.serverTimestamp()
+    });
+
+    document.getElementById("codStatus").innerText =
+        enabled ? "COD is ON" : "COD is OFF";
+});
 document.getElementById("saveDeliveryBtn").onclick = async () => {
   const status = document.getElementById("deliveryStatus");
 
