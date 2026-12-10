@@ -17,7 +17,9 @@ import {
     updateDoc,
     deleteDoc,
     doc,
-    serverTimestamp
+        serverTimestamp,
+    setDoc,
+    getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 import {
@@ -54,10 +56,12 @@ window.firebaseFunctions = {
     collection,
     addDoc,
     getDocs,
-    updateDoc,
+        updateDoc,
     deleteDoc,
     doc,
     serverTimestamp,
+    setDoc,
+    getDoc,
     ref,
     uploadBytes,
     getDownloadURL,

@@ -82,6 +82,25 @@ placeholder="Product Description"></textarea>
 <div id="productList">Loading Products...</div>
 </div>
 
+<div class="card">
+<h2>Delivery Settings</h2>
+
+<label>Nearby Villages Charges (₹)</label>
+<input id="nearbyCharge" type="number" value="40" min="0">
+
+<label>Other Maharashtra Charges (₹)</label>
+<input id="maharashtraCharge" type="number" value="70" min="0">
+
+<label>Outside Maharashtra Charges (₹)</label>
+<input id="outsideCharge" type="number" min="0" placeholder="Enter charges">
+
+<label>Nearby Villages PIN Codes (comma separated)</label>
+<textarea id="nearbyPincodes" placeholder="Example: 445304, 445305"></textarea>
+
+<button type="button" id="saveDeliveryBtn">Save Delivery Settings</button>
+<p id="deliveryStatus"></p>
+</div>
+
 <button id="logoutBtn">Logout</button>
 
 </div>
@@ -113,6 +132,7 @@ f.onAuthStateChanged(auth, async (user) => {
   currentUser = user;
   statusBox.textContent = "Admin authenticated: " + user.email;
   loadProducts();
+  loadDeliverySettings();
 });
 
 async function loadProducts() {
@@ -187,6 +207,66 @@ async function loadProducts() {
     list.textContent = "Error: " + error.message;
   }
 }
+
+async function loadDeliverySettings() {
+  const status = document.getElementById("deliveryStatus");
+
+  try {
+    const settingsRef = f.doc(db, "settings", "delivery");
+    const snapshot = await f.getDoc(settingsRef);
+
+    if (snapshot.exists()) {
+      const data = snapshot.data();
+
+      document.getElementById("nearbyCharge").value = data.nearbyCharge ?? 40;
+      document.getElementById("maharashtraCharge").value = data.maharashtraCharge ?? 70;
+      document.getElementById("outsideCharge").value = data.outsideCharge ?? "";
+      document.getElementById("nearbyPincodes").value =
+        (data.nearbyPincodes || []).join(", ");
+    }
+  } catch (error) {
+    status.textContent = "Load failed: " + error.message;
+  }
+}
+
+document.getElementById("saveDeliveryBtn").onclick = async () => {
+  const status = document.getElementById("deliveryStatus");
+
+  const nearby = Number(document.getElementById("nearbyCharge").value);
+  const maharashtra = Number(document.getElementById("maharashtraCharge").value);
+  const outsideValue = document.getElementById("outsideCharge").value;
+
+  if (outsideValue.trim() === "") {
+    status.textContent = "Please enter outside Maharashtra charges.";
+    return;
+  }
+
+  const outside = Number(outsideValue);
+
+  if ([nearby, maharashtra, outside].some(v => !Number.isFinite(v) || v < 0)) {
+    status.textContent = "Please enter valid charges.";
+    return;
+  }
+
+  const nearbyPincodes = document.getElementById("nearbyPincodes").value
+    .split(",")
+    .map(pin => pin.trim())
+    .filter(pin => pin !== "");
+
+  try {
+    await f.setDoc(f.doc(db, "settings", "delivery"), {
+      nearbyCharge: nearby,
+      maharashtraCharge: maharashtra,
+      outsideCharge: outside,
+      nearbyPincodes: nearbyPincodes,
+      updatedAt: f.serverTimestamp()
+    });
+
+    status.textContent = "Delivery Settings Saved Successfully!";
+  } catch (error) {
+    status.textContent = "Save failed: " + error.message;
+  }
+};
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
