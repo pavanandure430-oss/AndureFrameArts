@@ -1,5 +1,19 @@
 
 let cart = [];
+
+try {
+    const savedCart = localStorage.getItem("andureCart");
+
+    if (savedCart) {
+        const parsedCart = JSON.parse(savedCart);
+
+        if (Array.isArray(parsedCart)) {
+            cart = parsedCart;
+        }
+    }
+} catch (error) {
+    console.error("Cart Loading Error:", error);
+}
 let deliverySettings = null;
 let deliveryCharge = 0;
 
@@ -219,7 +233,7 @@ document.addEventListener("click", function(event) {
 
 // SHOW CART
 function showCart() {
-
+localStorage.setItem("andureCart", JSON.stringify(cart));
     const items = document.getElementById("cart-items");
     const count = document.getElementById("cart-count");
     const summaryItems = document.getElementById("summary-items");
