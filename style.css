@@ -397,3 +397,89 @@ footer h3 {
     border-radius: 6px;
     padding: 9px 12px;
 }
+
+/* PREMIUM CHECKOUT DESIGN */
+
+#customer-name,
+#customer-phone,
+#customer-address,
+#customer-pincode,
+#payment-method {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 14px 0;
+    padding: 15px;
+    background: #101010;
+    color: #ffffff;
+    border: 1px solid #b99743;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+}
+
+#customer-name:focus,
+#customer-phone:focus,
+#customer-address:focus,
+#customer-pincode:focus,
+#payment-method:focus {
+    border-color: #f5d778;
+    box-shadow: 0 0 8px rgba(245,215,120,0.25);
+}
+
+#customer-address {
+    min-height: 110px;
+    resize: vertical;
+}
+
+#payment-section {
+    width: 100%;
+    max-width: 400px;
+    margin: 20px auto;
+}
+
+#payment-method {
+    cursor: pointer;
+    color: #f5d778;
+}
+
+#payment-method option {
+    background: #101010;
+    color: #ffffff;
+}
+
+.feature-card {
+    margin: 18px auto;
+    max-width: 650px;
+    padding: 28px 22px;
+    border-radius: 16px;
+}
+
+.feature-card h2 {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.feature-card .btn {
+    width: 100%;
+    max-width: 400px;
+    display: block;
+    margin: 25px auto 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+@media(max-width:700px) {
+    .feature-card {
+        padding: 22px 16px;
+    }
+
+    #customer-name,
+    #customer-phone,
+    #customer-address,
+    #customer-pincode,
+    #payment-method {
+        font-size: 15px;
+        padding: 13px;
+    }
+}
