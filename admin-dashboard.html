@@ -304,9 +304,47 @@ alert("Orders Function Started");
                 order.paymentMethod + " | " +
                 order.paymentStatus;
 
-            const status = document.createElement("p");
-            status.textContent = "Order Status: " +
-                order.orderStatus;
+            const status = document.createElement("div");
+
+const statusLabel = document.createElement("p");
+statusLabel.textContent = "Update Order Status:";
+
+const statusSelect = document.createElement("select");
+
+const statusOptions = [
+    "New",
+    "Processing",
+    "Shipped",
+    "Delivered",
+    "Cancelled"
+];
+
+statusOptions.forEach((value) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    statusSelect.append(option);
+});
+
+statusSelect.value = order.orderStatus || "New";
+
+statusSelect.onchange = async () => {
+    try {
+        await f.updateDoc(
+            f.doc(db, "orders", item.id),
+            {
+                orderStatus: statusSelect.value
+            }
+        );
+
+        alert("Order Status Updated Successfully!");
+
+    } catch (error) {
+        alert("Update Failed: " + error.message);
+    }
+};
+
+status.append(statusLabel, statusSelect);
 
             const deleteBtn = document.createElement("button");
 
