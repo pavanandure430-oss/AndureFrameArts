@@ -172,6 +172,7 @@ f.onAuthStateChanged(auth, async (user) => {
   currentUser = user;
   statusBox.textContent = "Admin authenticated: " + user.email;
   loadProducts();
+  loadOrders();
   loadDeliverySettings();
   loadCodSettings();
   loadUpiSettings();
