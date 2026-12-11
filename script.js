@@ -297,12 +297,14 @@ localStorage.setItem("andureCart", JSON.stringify(cart));
         " | Total: ₹" + total.toLocaleString("en-IN");
 
     if (summaryItems) {
-        summaryItems.textContent = totalItems;
-    }
+    summaryItems.textContent =
+        "Total Items: " + totalItems;
+}
 
-    if (summaryTotal) {
-        summaryTotal.textContent = total.toLocaleString("en-IN");
-    }
+if (summaryTotal) {
+    summaryTotal.textContent =
+        "Product Total: ₹" + total.toLocaleString("en-IN");
+}
 
     updateDeliverySummary();
 }
