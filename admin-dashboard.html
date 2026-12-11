@@ -299,10 +299,46 @@ alert("Orders Function Started");
             const amount = document.createElement("p");
             amount.textContent = "Final Amount: ₹" + order.finalTotal;
 
-            const payment = document.createElement("p");
-            payment.textContent = "Payment: " +
-                order.paymentMethod + " | " +
-                order.paymentStatus;
+            const payment = document.createElement("div");
+
+const paymentLabel = document.createElement("p");
+paymentLabel.textContent = "Update Payment Status:";
+
+const paymentSelect = document.createElement("select");
+
+const paymentOptions = [
+    "Pending",
+    "Paid",
+    "Failed"
+];
+
+paymentOptions.forEach((value) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    paymentSelect.append(option);
+});
+
+paymentSelect.value = order.paymentStatus || "Pending";
+
+paymentSelect.onchange = async () => {
+
+    try {
+        await f.updateDoc(
+            f.doc(db, "orders", item.id),
+            {
+                paymentStatus: paymentSelect.value
+            }
+        );
+
+        alert("Payment Status Updated Successfully!");
+
+    } catch (error) {
+        alert("Update Failed: " + error.message);
+    }
+};
+
+payment.append(paymentLabel, paymentSelect);
 
             const status = document.createElement("div");
 
