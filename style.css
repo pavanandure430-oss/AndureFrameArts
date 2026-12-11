@@ -342,3 +342,58 @@ footer h3 {
         font-size: 12px;
     }
 }
+/* PROFESSIONAL PRODUCT DESIGN */
+
+#products-container {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 15px !important;
+    padding: 15px !important;
+}
+
+#products-container .product-card {
+    background: #1c1c1c;
+    border: 1px solid #d4af37;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    min-width: 0;
+}
+
+#products-container .product-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: contain;
+    background: white;
+    border-radius: 8px;
+}
+
+#products-container .product-card h3 {
+    font-size: 15px;
+    color: #f5d778;
+    margin: 12px 0;
+}
+
+#products-container .product-card p {
+    font-size: 13px;
+}
+
+#products-container .product-card strong {
+    display: block;
+    font-size: 15px;
+}
+
+#products-container .product-card .btn {
+    width: 100%;
+    padding: 10px 5px;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.category-btn {
+    background: #222;
+    color: #f5d778;
+    border: 1px solid #d4af37;
+    border-radius: 6px;
+    padding: 9px 12px;
+}
