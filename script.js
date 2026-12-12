@@ -102,10 +102,10 @@ async function updateDeliverySummary() {
         deliveryCharge = await calculateDelivery(pin);
 
         deliveryBox.textContent =
-            deliveryCharge.toLocaleString("en-IN");
+    "₹" + deliveryCharge.toLocaleString("en-IN");
 
         finalBox.textContent =
-            (productTotal + deliveryCharge).toLocaleString("en-IN");
+    "₹" + (productTotal + deliveryCharge).toLocaleString("en-IN");
 
     } catch (error) {
         deliveryCharge = 0;
