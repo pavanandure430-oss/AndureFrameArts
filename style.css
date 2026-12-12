@@ -483,3 +483,25 @@ footer h3 {
         padding: 13px;
     }
 }
+/* Professional Order Summary */
+
+#summary-items,
+#summary-total,
+#summary-delivery,
+#summary-final {
+    background: #1c1c1c;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #d4af37;
+    border-radius: 8px;
+    color: white;
+    font-size: 15px;
+}
+
+#summary-final {
+    background: #2b2410;
+    color: #e0bd58;
+    font-size: 18px;
+    font-weight: bold;
+    border: 2px solid #d4af37;
+}
